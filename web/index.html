@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Campus Lost & Found</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="toast" class="toast" role="alert"></div>
+  <div id="authView" class="auth-layout">
+    <section class="auth-brand">
+      <div class="brand-mark">LF</div>
+      <p class="eyebrow">Campus network</p>
+      <h1>Lost it? Found it?<br><span>Bring it back.</span></h1>
+      <p class="brand-copy">One secure place for students and campus administrators to reconnect people with their belongings.</p>
+      <div class="brand-stat"><b>6</b><span>Connected<br>data entities</span></div>
+    </section>
+    <main class="auth-card">
+      <div id="guestTop" class="auth-tabs">
+        <button class="auth-tab active" data-auth="login">Sign in</button>
+        <button class="auth-tab" data-auth="register">Register</button>
+        <button class="auth-tab" data-auth="admin">Admin</button>
+      </div>
+      <form id="loginForm" class="auth-form">
+        <p class="eyebrow">Student portal</p>
+        <h2>Welcome back</h2>
+        <label>Email<input type="email" name="email" placeholder="student@campus.edu" required></label>
+        <label>Password<input type="password" name="password" placeholder="Minimum 6 characters" required minlength="6"></label>
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+      <form id="registerForm" class="auth-form hidden">
+        <p class="eyebrow">New student</p>
+        <h2>Create account</h2>
+        <div class="form-grid">
+          <label>USN<input name="usn" required minlength="3" placeholder="1ABC22CS001"></label>
+          <label>Full name<input name="name" required minlength="2" placeholder="Your name"></label>
+        </div>
+        <label>Email<input type="email" name="email" required placeholder="student@campus.edu"></label>
+        <div class="form-grid">
+          <label>Phone<input name="phone" pattern="[0-9+ ()-]{7,20}" placeholder="+91 98765 43210"></label>
+          <label>Password<input type="password" name="password" required minlength="6" placeholder="6+ characters"></label>
+        </div>
+        <button class="primary" type="submit">Create account</button>
+      </form>
+      <form id="adminForm" class="auth-form hidden">
+        <p class="eyebrow">Restricted area</p>
+        <h2>Administrator</h2>
+        <label>Username<input name="username" required value="admin"></label>
+        <label>Password<input type="password" name="password" required value="admin123"></label>
+        <button class="primary" type="submit">Open dashboard</button>
+        <p class="demo-note">Demo: admin / admin123</p>
+      </form>
+    </main>
+  </div>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark small">LF</div><span>Lost & Found</span></div>
+      <nav id="studentNav" class="nav">
+        <button class="nav-item active" data-page="dashboard"><span>⌂</span>Dashboard</button>
+        <button class="nav-item" data-page="browse"><span>⌕</span>Browse found items</button>
+        <button class="nav-item" data-page="lost"><span>!</span>Lost reports</button>
+        <button class="nav-item" data-page="found"><span>+</span>Found reports</button>
+        <button class="nav-item" data-page="claims"><span>✓</span>My claims</button>
+      </nav>
+      <nav id="adminNav" class="nav hidden">
+        <button class="nav-item active" data-page="admin-dashboard"><span>⌂</span>Dashboard</button>
+        <button class="nav-item" data-page="students"><span>◎</span>Students</button>
+        <button class="nav-item" data-page="admin-lost"><span>!</span>Lost reports</button>
+        <button class="nav-item" data-page="admin-found"><span>+</span>Found reports</button>
+        <button class="nav-item" data-page="admin-claims"><span>✓</span>Claims</button>
+      </nav>
+      <button id="logoutBtn" class="logout">↗ Log out</button>
+    </aside>
+    <main class="workspace">
+      <header class="topbar">
+        <button id="menuBtn" class="menu-btn">☰</button>
+        <div><p id="pageKicker" class="eyebrow">Student portal</p><h2 id="pageTitle">Dashboard</h2></div>
+        <div class="profile"><div class="avatar" id="avatar">S</div><div><b id="profileName">Student</b><small id="profileRole">STUDENT</small></div></div>
+      </header>
+      <section id="content" class="content"></section>
+    </main>
+  </div>
+
+  <dialog id="reportDialog">
+    <form id="reportForm" method="dialog">
+      <div class="dialog-head"><div><p class="eyebrow" id="dialogKicker">New report</p><h2 id="dialogTitle">Report an item</h2></div><button type="button" class="icon-btn" id="closeDialog">×</button></div>
+      <input type="hidden" name="type">
+      <input type="hidden" name="id">
+      <div class="form-grid">
+        <label>Item name<input name="itemName" required maxlength="150"></label>
+        <label>Category<select name="category" required><option value="">Select category</option><option>Electronics</option><option>Books</option><option>Cards & ID</option><option>Clothing</option><option>Bags</option><option>Keys</option><option>Jewelry</option><option>Other</option></select></label>
+      </div>
+      <label>Description<textarea name="description" required maxlength="1000" placeholder="Color, brand, markings..."></textarea></label>
+      <div class="form-grid">
+        <label id="dateLabel">Lost date<input type="date" name="date" required></label>
+        <label id="locationLabel">Location<input name="location" required maxlength="150" placeholder="Building or area"></label>
+      </div>
+      <label>Image (optional)<input type="file" name="image" accept="image/*"></label>
+      <div id="imagePreview" class="image-preview hidden"></div>
+      <div class="dialog-actions"><button type="button" class="secondary" id="cancelDialog">Cancel</button><button type="submit" class="primary">Save report</button></div>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>

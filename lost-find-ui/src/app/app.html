@@ -1,0 +1,172 @@
+<router-outlet />
+<div class="toast" *ngIf="toastMessage">{{ toastMessage }}</div>
+
+<main *ngIf="!token" class="auth-layout">
+  <section class="auth-brand">
+    <div class="brand-mark">LF</div>
+    <p class="eyebrow">Campus network</p>
+    <h1>Lost it? Found it?<br><span>Bring it back.</span></h1>
+    <p>Reconnect people with belongings through one secure campus portal.</p>
+  </section>
+  <section class="auth-card">
+    <div class="tabs">
+      <button [class.active]="authTab === 'login'" (click)="authTab = 'login'">Sign in</button>
+      <button [class.active]="authTab === 'register'" (click)="authTab = 'register'">Register</button>
+      <button [class.active]="authTab === 'admin'" (click)="authTab = 'admin'">Admin</button>
+    </div>
+    <form *ngIf="authTab === 'login'" (ngSubmit)="studentLogin()">
+      <p class="eyebrow">Student portal</p><h2>Welcome back</h2>
+      <label>Email<input type="email" [(ngModel)]="loginForm.email" name="email" required></label>
+      <label>Password<input type="password" [(ngModel)]="loginForm.password" name="password" required></label>
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+    <form *ngIf="authTab === 'register'" (ngSubmit)="register()">
+      <p class="eyebrow">New student</p><h2>Create account</h2>
+      <div class="form-grid">
+        <label>USN<input [(ngModel)]="registerForm.usn" name="usn" required></label>
+        <label>Full name<input [(ngModel)]="registerForm.name" name="name" required></label>
+      </div>
+      <label>Email<input type="email" [(ngModel)]="registerForm.email" name="email" required></label>
+      <div class="form-grid">
+        <label>Phone<input [(ngModel)]="registerForm.phone" name="phone"></label>
+        <label>Password<input type="password" [(ngModel)]="registerForm.password" name="password" required></label>
+      </div>
+      <button class="primary" type="submit">Create account</button>
+    </form>
+    <form *ngIf="authTab === 'admin'" (ngSubmit)="adminLogin()">
+      <p class="eyebrow">Restricted area</p><h2>Administrator</h2>
+      <label>Username<input [(ngModel)]="adminForm.username" name="username" required></label>
+      <label>Password<input type="password" [(ngModel)]="adminForm.password" name="password" required></label>
+      <button class="primary" type="submit">Open dashboard</button>
+      <p class="demo-note">Demo: admin / admin123</p>
+    </form>
+  </section>
+</main>
+
+<main *ngIf="token" class="app-layout">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark small">LF</div><span>Lost &amp; Found</span></div>
+    <nav *ngIf="role !== 'admin'">
+      <button [class.active]="page === 'dashboard'" (click)="navigate('dashboard')">Dashboard</button>
+      <button [class.active]="page === 'browse'" (click)="navigate('browse')">Browse found items</button>
+      <button [class.active]="page === 'lost'" (click)="navigate('lost')">Lost reports</button>
+      <button [class.active]="page === 'found'" (click)="navigate('found')">Found reports</button>
+      <button [class.active]="page === 'claims'" (click)="navigate('claims')">My claims</button>
+    </nav>
+    <nav *ngIf="role === 'admin'">
+      <button [class.active]="page === 'admin-dashboard'" (click)="navigate('admin-dashboard')">Dashboard</button>
+      <button [class.active]="page === 'students'" (click)="navigate('students')">Students</button>
+      <button [class.active]="page === 'admin-lost'" (click)="navigate('admin-lost')">Lost reports</button>
+      <button [class.active]="page === 'admin-found'" (click)="navigate('admin-found')">Found reports</button>
+      <button [class.active]="page === 'admin-claims'" (click)="navigate('admin-claims')">Claims</button>
+    </nav>
+    <button class="logout" (click)="logout()">Log out</button>
+  </aside>
+  <section class="workspace">
+    <header class="topbar">
+      <div><p class="eyebrow">{{ role === 'admin' ? 'Admin portal' : 'Student portal' }}</p><h2>{{ page }}</h2></div>
+      <div class="profile"><div class="avatar">{{ profile?.name?.charAt(0) || 'U' }}</div><b>{{ profile?.name }}</b></div>
+    </header>
+    <div class="content">
+      <ng-container *ngIf="page === 'dashboard' || page === 'admin-dashboard'">
+        <div class="stats">
+          <div class="stat" *ngFor="let key of (role === 'admin' ? ['students','lost','found','claims','pending'] : ['lost','found','claims','pending'])">
+            <span>{{ key }}</span><b>{{ dashboard[key] || 0 }}</b>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="page === 'browse'">
+        <div class="toolbar"><h3>Available found items</h3><div class="filters">
+          <input [(ngModel)]="search" (ngModelChange)="loadItems()" placeholder="Search item">
+          <select [(ngModel)]="category" (ngModelChange)="loadItems()">
+            <option value="">All categories</option><option>Electronics</option><option>Books</option>
+            <option>Cards &amp; ID</option><option>Clothing</option><option>Bags</option>
+            <option>Keys</option><option>Jewelry</option><option>Other</option>
+          </select>
+        </div></div>
+        <div class="grid">
+          <article class="card" *ngFor="let item of items">
+            <div class="item-image" *ngIf="item.photo_url"><img [src]="item.photo_url" alt=""></div>
+            <div class="card-body"><h3>{{ item.item_name }}</h3><p>{{ item.description }}</p>
+              <div class="meta">{{ item.category }} · {{ item.location }} · {{ item.found_date }}</div>
+              <button class="primary" (click)="submitClaim(item.found_report_id)">Submit claim</button>
+            </div>
+          </article>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="page === 'lost' || page === 'found'">
+        <div class="toolbar"><h3>{{ page === 'lost' ? 'My lost reports' : 'My found reports' }}</h3>
+          <button class="primary" (click)="openReport(page === 'lost' ? 'lost' : 'found')">+ Add report</button>
+        </div>
+        <form class="report-form">
+          <div class="form-grid">
+            <label>Item name<input [(ngModel)]="report.itemName" name="itemName"></label>
+            <label>Category<select [(ngModel)]="report.category" name="category">
+              <option>Electronics</option><option>Books</option><option>Cards &amp; ID</option>
+              <option>Clothing</option><option>Bags</option><option>Keys</option><option>Jewelry</option><option>Other</option>
+            </select></label>
+          </div>
+          <label>Description<textarea [(ngModel)]="report.description" name="description"></textarea></label>
+          <div class="form-grid">
+            <label>Date<input type="date" [(ngModel)]="report.date" name="date"></label>
+            <label>Location<input [(ngModel)]="report.location" name="location"></label>
+          </div>
+          <label>Image URL<input [(ngModel)]="report.image" name="image"></label>
+          <button class="primary" type="button" (click)="saveReport()">Save report</button>
+        </form>
+        <div class="grid">
+          <article class="card" *ngFor="let row of reports">
+            <div class="item-image" *ngIf="row.photo_url"><img [src]="row.photo_url" alt=""></div>
+            <div class="card-body"><h3>{{ row.item_name }}</h3><p>{{ row.description }}</p>
+              <div class="meta">{{ row.category }} · {{ row.location }} · {{ row.status }}</div>
+              <button class="secondary" (click)="openReport(page === 'lost' ? 'lost' : 'found', row)">Edit</button>
+              <button class="danger" (click)="deleteReport(page === 'lost' ? 'lost' : 'found', row[page === 'lost' ? 'lost_report_id' : 'found_report_id'])">Delete</button>
+            </div>
+          </article>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="page === 'claims' || page === 'admin-claims'">
+        <div class="toolbar"><h3>{{ role === 'admin' ? 'Student claims' : 'My claims' }}</h3></div>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th *ngIf="role === 'admin'">Student</th><th>Item</th><th>Date</th><th>Status</th><th *ngIf="role === 'admin'">Action</th></tr></thead>
+          <tbody><tr *ngFor="let claim of claims">
+            <td>#{{ claim.claim_id }}</td><td *ngIf="role === 'admin'">{{ claim.student_name }}<br>{{ claim.usn }}</td>
+            <td>{{ claim.item_name }}</td><td>{{ claim.claim_date }}</td><td>{{ claim.claim_status }}</td>
+            <td *ngIf="role === 'admin'">
+              <button class="secondary" *ngIf="claim.claim_status === 'Pending'" (click)="setClaim(claim.claim_id, 'Approved')">Approve</button>
+              <button class="danger" *ngIf="claim.claim_status === 'Pending'" (click)="setClaim(claim.claim_id, 'Rejected')">Reject</button>
+            </td>
+          </tr></tbody>
+        </table></div>
+      </ng-container>
+
+      <ng-container *ngIf="page === 'students'">
+        <div class="toolbar"><h3>Registered students</h3></div>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>USN</th><th>Name</th><th>Email</th><th>Phone</th></tr></thead>
+          <tbody><tr *ngFor="let student of students"><td>{{ student.student_id }}</td><td>{{ student.usn }}</td><td>{{ student.name }}</td><td>{{ student.email }}</td><td>{{ student.phone || '—' }}</td></tr></tbody>
+        </table></div>
+      </ng-container>
+
+      <ng-container *ngIf="page === 'admin-lost' || page === 'admin-found'">
+        <div class="toolbar"><h3>{{ page === 'admin-lost' ? 'Lost reports' : 'Found reports' }}</h3></div>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Item</th><th>Student</th><th>Location</th><th>Status</th><th>Manage</th></tr></thead>
+          <tbody><tr *ngFor="let row of reports">
+            <td>#{{ row[page === 'admin-lost' ? 'lost_report_id' : 'found_report_id'] }}</td>
+            <td>{{ row.item_name }}</td><td>{{ row.name }}<br>{{ row.usn }}</td><td>{{ row.location }}</td><td>{{ row.status }}</td>
+            <td>
+              <select [ngModel]="row.status" (ngModelChange)="setReportStatus(page === 'admin-lost' ? 'lost' : 'found', row[page === 'admin-lost' ? 'lost_report_id' : 'found_report_id'], $event)">
+                <option *ngIf="page === 'admin-lost'">Pending</option><option *ngIf="page === 'admin-lost'">Searching</option>
+                <option *ngIf="page === 'admin-lost'">Matched</option><option *ngIf="page === 'admin-lost'">Returned</option><option *ngIf="page === 'admin-lost'">Closed</option>
+                <option *ngIf="page === 'admin-found'">Available</option><option *ngIf="page === 'admin-found'">Reserved</option>
+                <option *ngIf="page === 'admin-found'">Claimed</option><option *ngIf="page === 'admin-found'">Closed</option>
+              </select>
+              <button class="danger" (click)="deleteAdminReport(page === 'admin-lost' ? 'lost' : 'found', row[page === 'admin-lost' ? 'lost_report_id' : 'found_report_id'])">Delete</button>
+            </td>
+          </tr></tbody>
+        </table></div>
+      </ng-container>
+    </div>
+  </section>
+</main>

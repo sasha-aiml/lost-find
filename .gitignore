@@ -1,2 +1,16 @@
-target/
+.gradle/
 build/
+target/
+.idea/
+.vscode/
+
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/.vscode/
+
+.github/
+
+*.log
+*.tmp
+.env

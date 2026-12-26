@@ -1,25 +1,70 @@
 # Campus Lost & Found
 
-Java backend, responsive HTML/CSS/JavaScript frontend, and PostgreSQL persistence.
+Campus Lost & Found is rebuilt with Angular, Spring Boot, Gradle, and PostgreSQL.
 
-## Start
+## Technology
 
-PostgreSQL is expected at `localhost:5432` with:
+- Frontend: Angular 20
+- Backend: Java 21, Spring Boot 3.5, Gradle
+- Database: PostgreSQL (Docker)
 
-- database: `mydb`
-- user: `myuser`
-- password: `mypassword`
+## Database
+
+The dedicated Docker PostgreSQL database is used with these defaults:
+
+- Database: `lost_find_db`
+- URL: `localhost:5432/lost_find_db`
+- User: `user_1`
+- Password: `user$1`
+
+Start the shared PostgreSQL server:
+
+```powershell
+Set-Location C:\Sasha\vscode_workspace
+docker compose -f docker-compose.database.yml up -d
+```
+
+Override with `DB_URL`, `DB_USER`, `DB_PASSWORD`, or `PORT`.
+
+## Run
+
+The Gradle wrapper and wrapper JAR remain in the repository. The Gradle cache and downloaded distributions are stored outside the project at `C:\Sasha\vscode_workspace\.gradle`.
+Shared `.github` metadata is stored outside the project at `C:\Sasha\vscode_workspace\.github`.
+
+Start the backend:
+
+```powershell
+Set-Location .\lost-find-api
+.\gradlew.bat bootRun
+```
+
+In another terminal, start Angular:
+
+```powershell
+npm --prefix C:\Sasha\vscode_workspace\lost-find\lost-find-ui install
+npm --prefix C:\Sasha\vscode_workspace\lost-find\lost-find-ui start
+```
+
+Open `http://localhost:4200`.
+
+For complete Windows setup, database creation, architecture diagrams, API verification,
+and troubleshooting, see [docs/IMPLEMENTATION_GUIDE.md](docs/IMPLEMENTATION_GUIDE.md).
+
+For the detailed architecture document and sample Postman collection, see
+[docs/ARCHITECTURE_DIAGRAM.md](docs/ARCHITECTURE_DIAGRAM.md) and
+[docs/Campus-Lost-and-Found.postman_collection.json](docs/Campus-Lost-and-Found.postman_collection.json).
+
+## Demo admin
+
+- Username: `admin`
+- Password: `admin123`
+
+## Sample data
 
 Run:
 
 ```powershell
-.\run.ps1
+.\scripts\seed-database.ps1
 ```
 
-Port `8080` may be used by other workspace services. This app uses port `3000` by
-default by setting `PORT=3000` when started. Open `http://localhost:3000`.
-
-## Demo admin
-
-- username: `admin`
-- password: `admin123`
+Sample students use password `student123`. The SQL seed is idempotent and can be run repeatedly.

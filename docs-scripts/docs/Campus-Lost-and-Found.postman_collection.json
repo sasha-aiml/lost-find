@@ -1,0 +1,387 @@
+{
+  "info": {
+    "name": "Campus Lost and Found API",
+    "description": "Complete API collection for the Angular and Spring Boot Campus Lost and Found application.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8081" },
+    { "key": "student_token", "value": "" },
+    { "key": "admin_token", "value": "" },
+    { "key": "lost_report_id", "value": "1" },
+    { "key": "found_report_id", "value": "1" },
+    { "key": "claim_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Status",
+      "item": [
+        {
+          "name": "API Root",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/"
+          }
+        },
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usn\": \"1ABC22CS099\",\n  \"name\": \"Test Student\",\n  \"email\": \"test.student@campus.edu\",\n  \"phone\": \"+91 98765 49999\",\n  \"password\": \"student123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Student Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) pm.collectionVariables.set('student_token', json.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aarav@campus.edu\",\n  \"password\": \"student123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Admin Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) pm.collectionVariables.set('admin_token', json.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/admin-login"
+          }
+        },
+        {
+          "name": "Current User",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{baseUrl}}/api/me"
+          }
+        },
+        {
+          "name": "Logout Student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Student or Admin Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{baseUrl}}/api/dashboard"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Found Items",
+      "item": [
+        {
+          "name": "Search Found Items",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/items?q=&category=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "items"],
+              "query": [
+                { "key": "q", "value": "" },
+                { "key": "category", "value": "" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lost Reports",
+      "item": [
+        {
+          "name": "List My Lost Reports",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{baseUrl}}/api/lost"
+          }
+        },
+        {
+          "name": "Create Lost Report",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{student_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemName\": \"Silver Keychain\",\n  \"category\": \"Keys\",\n  \"description\": \"Silver keychain with a blue campus tag\",\n  \"lostDate\": \"2026-12-24\",\n  \"location\": \"Library corridor\",\n  \"image\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/api/lost"
+          }
+        },
+        {
+          "name": "Update Lost Report",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{student_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemName\": \"Silver Keychain\",\n  \"category\": \"Keys\",\n  \"description\": \"Silver keychain updated description\",\n  \"lostDate\": \"2026-12-24\",\n  \"location\": \"Library entrance\",\n  \"image\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/api/lost/{{lost_report_id}}"
+          }
+        },
+        {
+          "name": "Delete Lost Report",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{baseUrl}}/api/lost/{{lost_report_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Found Reports",
+      "item": [
+        {
+          "name": "List My Found Reports",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{baseUrl}}/api/found"
+          }
+        },
+        {
+          "name": "Create Found Report",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{student_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemName\": \"USB Flash Drive\",\n  \"category\": \"Electronics\",\n  \"description\": \"32 GB black USB drive\",\n  \"foundDate\": \"2026-12-24\",\n  \"location\": \"Computer laboratory\",\n  \"image\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/api/found"
+          }
+        },
+        {
+          "name": "Update Found Report",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{student_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemName\": \"USB Flash Drive\",\n  \"category\": \"Electronics\",\n  \"description\": \"32 GB black USB drive updated\",\n  \"foundDate\": \"2026-12-24\",\n  \"location\": \"Computer lab reception\",\n  \"image\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/api/found/{{found_report_id}}"
+          }
+        },
+        {
+          "name": "Delete Found Report",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{baseUrl}}/api/found/{{found_report_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Claims",
+      "item": [
+        {
+          "name": "List My or Admin Claims",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{baseUrl}}/api/claims"
+          }
+        },
+        {
+          "name": "Create Claim",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{student_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"foundReportId\": {{found_report_id}}\n}"
+            },
+            "url": "{{baseUrl}}/api/claims"
+          }
+        },
+        {
+          "name": "Approve Claim",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Approved\"\n}"
+            },
+            "url": "{{baseUrl}}/api/claims/{{claim_id}}/status"
+          }
+        },
+        {
+          "name": "Reject Claim",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Rejected\"\n}"
+            },
+            "url": "{{baseUrl}}/api/claims/{{claim_id}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Administrator",
+      "item": [
+        {
+          "name": "List Students",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{baseUrl}}/api/admin/students"
+          }
+        },
+        {
+          "name": "List All Lost Reports",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{baseUrl}}/api/admin/lost"
+          }
+        },
+        {
+          "name": "List All Found Reports",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{baseUrl}}/api/admin/found"
+          }
+        },
+        {
+          "name": "Update Lost Report Status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Searching\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/lost/{{lost_report_id}}/status"
+          }
+        },
+        {
+          "name": "Update Found Report Status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Reserved\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/found/{{found_report_id}}/status"
+          }
+        },
+        {
+          "name": "Delete Lost Report",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{baseUrl}}/api/admin/lost/{{lost_report_id}}"
+          }
+        },
+        {
+          "name": "Delete Found Report",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{baseUrl}}/api/admin/found/{{found_report_id}}"
+          }
+        }
+      ]
+    }
+  ]
+}

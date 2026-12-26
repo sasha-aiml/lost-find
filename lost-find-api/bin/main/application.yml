@@ -1,0 +1,15 @@
+server:
+  port: ${PORT:8081}
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/lost_find_db}
+    username: ${DB_USER:user_1}
+    password: "${DB_PASSWORD:user$1}"
+  sql:
+    init:
+      mode: always
+
+logging:
+  level:
+    com.lostfind: INFO
